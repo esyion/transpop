@@ -82,8 +82,7 @@ impl TranslatorClient for OpenAiCompatibleTranslator {
                 let payload = self
                     .post_json(&url, &query.api_key, &build_responses_payload(&query))
                     .await?;
-                let text = extract_responses_output_text(&payload)
-                    .ok_or_else(|| DomainError::ResponseParse("响应未包含输出文本".to_string()))?;
+                let text = extract_responses_output_text(&payload)?;
                 parse_output_text(&text, &query.target_language)
             }
             ApiMode::ChatCompletions => {

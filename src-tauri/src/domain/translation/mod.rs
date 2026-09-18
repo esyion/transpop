@@ -9,6 +9,9 @@ use super::{error::DomainError, settings::ApiMode};
 /// 单次翻译输入的最大字符数。
 pub const MAX_INPUT_CHARS: usize = 10_000;
 
+/// Responses 接口单次输出 token 上限：需容纳最长输入对应的译文与 JSON 包装。
+pub const MAX_OUTPUT_TOKENS: u32 = 8192;
+
 /// Responses 接口的路径段。
 pub const RESPONSES_PATH: &str = "responses";
 
@@ -64,7 +67,7 @@ pub fn validate_input(raw: &str) -> Result<&str, DomainError> {
 /// 由接口地址拼出具体端点；地址已含目标路径时原样返回。
 pub fn endpoint_for(base_url: &str, path: &str) -> String {
     let base = base_url.trim().trim_end_matches('/');
-    if base.ends_with(path) {
+    if base.ends_with(&format!("/{path}")) {
         base.to_string()
     } else {
         format!("{base}/{path}")
@@ -75,10 +78,13 @@ pub fn endpoint_for(base_url: &str, path: &str) -> String {
 pub fn build_responses_payload(query: &TranslationQuery) -> Value {
     json!({
         "model": query.model,
-        "input": user_prompt(&query.text, &query.target_language),
-        "instructions": system_prompt(),
+        "input": [
+            { "role": "system", "content": system_prompt() },
+            { "role": "user", "content": user_prompt(&query.text, &query.target_language) }
+        ],
         "store": false,
-        "max_output_tokens": 1200,
+        "temperature": 0.2,
+        "max_output_tokens": MAX_OUTPUT_TOKENS,
         "text": {
             "format": {
                 "type": "json_schema",
@@ -107,35 +113,65 @@ pub fn build_chat_completions_payload(query: &TranslationQuery) -> Value {
 /// 从 Responses 接口响应中提取输出文本。
 ///
 /// 兼容两种形态：顶层 `output_text` 字段，或 `output` 数组中
-/// 各内容项的 `text` 拼接；均为空时返回 `None`。
-pub fn extract_responses_output_text(payload: &Value) -> Option<String> {
+/// 各消息 `output_text` 内容项的 `text` 拼接（缺少 `type` 字段的
+/// 兼容网关也接受）。响应被截断或模型拒绝时返回对应错误。
+pub fn extract_responses_output_text(payload: &Value) -> Result<String, DomainError> {
+    if payload.get("status").and_then(Value::as_str) == Some("incomplete") {
+        let reason = payload
+            .pointer("/incomplete_details/reason")
+            .and_then(Value::as_str)
+            .unwrap_or("unknown");
+        return Err(DomainError::ResponseParse(format!(
+            "模型输出被截断（原因：{reason}），请缩短输入后重试"
+        )));
+    }
+
     if let Some(text) = payload.get("output_text").and_then(Value::as_str) {
         let trimmed = text.trim();
         if !trimmed.is_empty() {
-            return Some(trimmed.to_string());
+            return Ok(trimmed.to_string());
         }
     }
 
-    let text = payload
-        .get("output")?
-        .as_array()?
-        .iter()
-        .flat_map(|item| {
-            item.get("content")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-        })
-        .filter_map(|content| content.get("text").and_then(Value::as_str))
-        .collect::<Vec<_>>()
-        .join("")
-        .trim()
-        .to_string();
+    let items = payload
+        .get("output")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
 
+    let mut text = String::new();
+    for item in items {
+        let Some(contents) = item.get("content").and_then(Value::as_array) else {
+            continue;
+        };
+        for content in contents {
+            match content.get("type").and_then(Value::as_str) {
+                Some("refusal") => {
+                    let reason = content
+                        .get("refusal")
+                        .and_then(Value::as_str)
+                        .unwrap_or("模型拒绝翻译该内容");
+                    return Err(DomainError::RequestFailed(format!(
+                        "翻译服务拒绝请求：{reason}"
+                    )));
+                }
+                // 官方内容项 type 为 output_text；部分兼容网关省略 type，
+                // 此时按有无 text 字段兜底。
+                Some("output_text") | None => {
+                    if let Some(part) = content.get("text").and_then(Value::as_str) {
+                        text.push_str(part);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    let text = text.trim();
     if text.is_empty() {
-        None
+        Err(DomainError::ResponseParse("响应未包含输出文本".into()))
     } else {
-        Some(text)
+        Ok(text.to_string())
     }
 }
 
@@ -150,7 +186,8 @@ pub fn extract_chat_output_text(payload: &Value) -> Result<String, DomainError> 
 
 /// 解析模型输出为翻译结果。
 ///
-/// 模型按约定返回 JSON；当输出不是合法 JSON 时，将原始文本作为译文兜底，
+/// 优先按约定结构反序列化；合法 JSON 但字段不符时读取 `result` 字段兜底
+/// （常见于仅保证 JSON 合法性的 Chat 接口）；其余将原始文本作为译文，
 /// 源语言记为 `Auto`（向后兼容旧版行为）。
 pub fn parse_output_text(
     output_text: &str,
@@ -158,6 +195,26 @@ pub fn parse_output_text(
 ) -> Result<TranslationOutput, DomainError> {
     if let Ok(parsed) = serde_json::from_str::<TranslationOutput>(output_text) {
         return Ok(parsed);
+    }
+
+    if let Ok(value) = serde_json::from_str::<Value>(output_text) {
+        if let Some(result) = value.get("result").and_then(Value::as_str) {
+            if !result.trim().is_empty() {
+                return Ok(TranslationOutput {
+                    source_language: value
+                        .get("sourceLanguage")
+                        .and_then(Value::as_str)
+                        .unwrap_or("Auto")
+                        .to_string(),
+                    target_language: value
+                        .get("targetLanguage")
+                        .and_then(Value::as_str)
+                        .unwrap_or(fallback_target_language)
+                        .to_string(),
+                    result: result.to_string(),
+                });
+            }
+        }
     }
 
     let result = output_text.trim();
