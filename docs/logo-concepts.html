@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TransPop Logo · 第二轮（无三角）</title>
+<style>
+  :root {
+    --ink: #111114;
+    --ink-2: #6E6F76;
+    --ink-3: #A8A9AF;
+    --line: #E7E7E4;
+    --bg: #FAFAF8;
+    --accent: #D9401F;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Instrument Sans", "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 52px 28px 110px; }
+  header.mast { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+  h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+  .mast .meta { font-family: "Spline Sans Mono", "SF Mono", monospace; font-size: 11px; color: var(--ink-3); }
+  .lede { color: var(--ink-2); font-size: 13px; max-width: 640px; margin-bottom: 44px; }
+  section { margin-bottom: 62px; }
+  .sec-head { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 26px; }
+  .sec-head .no { font-family: "Spline Sans Mono", monospace; font-size: 11px; color: var(--ink-3); }
+  .sec-head h2 { font-size: 14px; font-weight: 600; }
+  .sec-head .why { font-size: 12px; color: var(--ink-3); margin-left: auto; text-align: right; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .cell { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 30px; display: grid; place-items: center; }
+  .cell.dark { background: #0E0E10; border-color: #0E0E10; }
+  .cap { font-family: "Spline Sans Mono", monospace; font-size: 10.5px; color: var(--ink-3); margin-top: 10px; text-align: center; }
+  .fig { display: flex; flex-direction: column; align-items: center; }
+  .sizes .lab, .lab { font-family: "Spline Sans Mono", "SF Mono", monospace; font-size: 9.5px; color: var(--ink-3); }
+  .note { font-size: 12px; color: var(--ink-2); margin-top: 18px; max-width: 640px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <h1>TransPop 标识方案 · 第二轮</h1>
+    <span class="meta">无三角 / T 字锚点 / 几何 · 单色 · 锐角</span>
+  </header>
+  <p class="lede">换掉三角后回到最正当的锚点：Tesla 与 TransPop 共享首字母 T。主案把粗几何 T 悬浮在基线上方——那道留白就是「弹出」：翻译窗浮在你的工作之上。</p>
+
+  <!-- ============ 主案 悬浮 T ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">A</span><h2>悬浮 T（主案）</h2>
+      <span class="why">Tesla 的 T + Vercel 的单形极简，留白即弹出</span>
+    </div>
+    <div class="row">
+      <figure class="fig">
+        <div class="cell" style="width:240px;height:240px">
+          <svg width="128" height="128" viewBox="0 0 100 100" aria-label="悬浮T 浅色">
+            <g fill="#111114">
+              <rect x="12" y="8" width="76" height="22"/>
+              <rect x="39" y="30" width="22" height="46"/>
+              <rect x="28" y="90" width="44" height="8"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="cap">墨 / 浅底</figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="cell dark" style="width:240px;height:240px">
+          <svg width="128" height="128" viewBox="0 0 100 100" aria-label="悬浮T 深色">
+            <g fill="#FFFFFF">
+              <rect x="12" y="8" width="76" height="22"/>
+              <rect x="39" y="30" width="22" height="46"/>
+              <rect x="28" y="90" width="44" height="8"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="cap">白 / 深底</figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="cell" style="width:240px;height:240px;background:#FCFCFA">
+          <svg width="128" height="128" viewBox="0 0 100 100" aria-label="悬浮T 朱砂">
+            <g fill="#D9401F">
+              <rect x="12" y="8" width="76" height="22"/>
+              <rect x="39" y="30" width="22" height="46"/>
+              <rect x="28" y="90" width="44" height="8"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="cap">朱砂 / 重设计系统用色</figcaption>
+      </figure>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <figure class="fig">
+        <div class="cell dark" style="width:320px;height:120px">
+          <div style="display:flex;gap:24px;align-items:flex-end">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><svg width="64" height="64" viewBox="0 0 100 100"><g fill="#fff"><rect x="12" y="8" width="76" height="22"/><rect x="39" y="30" width="22" height="46"/><rect x="28" y="90" width="44" height="8"/></g></svg><span class="lab" style="color:#7A7B82">64</span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><svg width="32" height="32" viewBox="0 0 100 100"><g fill="#fff"><rect x="12" y="8" width="76" height="22"/><rect x="39" y="30" width="22" height="46"/><rect x="28" y="90" width="44" height="8"/></g></svg><span class="lab" style="color:#7A7B82">32</span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><svg width="20" height="20" viewBox="0 0 100 100"><g fill="#fff"><rect x="12" y="8" width="76" height="22"/><rect x="39" y="30" width="22" height="46"/><rect x="28" y="90" width="44" height="8"/></g></svg><span class="lab" style="color:#7A7B82">20</span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 100 100"><g fill="#fff"><rect x="12" y="8" width="76" height="22"/><rect x="39" y="30" width="22" height="46"/><rect x="28" y="90" width="44" height="8"/></g></svg><span class="lab" style="color:#7A7B82">16</span></div>
+          </div>
+        </div>
+        <figcaption class="cap">缩小可用性（托盘 / 任务栏）</figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="cell" style="width:180px;height:180px;padding:0;overflow:hidden">
+          <div style="width:180px;height:180px;background:#111114;border-radius:22%;display:grid;place-items:center">
+            <svg width="104" height="104" viewBox="0 0 100 100"><g fill="#fff"><rect x="12" y="8" width="76" height="22"/><rect x="39" y="30" width="22" height="46"/><rect x="28" y="90" width="44" height="8"/></g></svg>
+          </div>
+        </div>
+        <figcaption class="cap">应用图标（圆角 tile）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 备选 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">B–D</span><h2>备选方向</h2>
+      <span class="why">同一极简语言下的三种变体</span>
+    </div>
+    <div class="row">
+      <figure class="fig">
+        <div class="cell" style="width:200px;height:200px">
+          <svg width="110" height="110" viewBox="0 0 100 100" aria-label="位移T残影">
+            <g fill="none" stroke="#111114" stroke-width="6">
+              <rect x="15" y="6" width="70" height="20"/>
+              <rect x="40" y="26" width="20" height="52"/>
+            </g>
+            <g fill="#111114">
+              <rect x="15" y="26" width="70" height="20"/>
+              <rect x="40" y="46" width="20" height="48"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="cap">B 位移 T · 描边 T 上浮成残影</figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="cell" style="width:200px;height:200px">
+          <svg width="116" height="110" viewBox="0 0 106 100" aria-label="互换对">
+            <rect x="10" y="14" width="52" height="52" fill="#111114"/>
+            <circle cx="66" cy="60" r="30" fill="none" stroke="#111114" stroke-width="9"/>
+          </svg>
+        </div>
+        <figcaption class="cap">C 互换对 · 实方译作空圆（A 语 → B 语）</figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="cell" style="width:200px;height:200px">
+          <svg width="110" height="110" viewBox="0 0 100 100" aria-label="位移圆">
+            <path fill="#111114" d="M26 50 A34 34 0 0 1 94 50 Z"/>
+            <path fill="#111114" d="M16 50 A34 34 0 0 0 84 50 Z"/>
+          </svg>
+        </div>
+        <figcaption class="cap">D 位移圆 · 切半右移（转换的抽象）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 字标 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">E</span><h2>字标 TRANSPOP</h2>
+      <span class="why">单线几何大写 · 超宽字距（Tesla 式，保持不变）</span>
+    </div>
+    <div class="row">
+      <figure class="fig" style="width:100%">
+        <div class="cell" style="width:100%;padding:44px 30px">
+          <svg viewBox="0 0 821 100" style="width:100%;max-width:760px" aria-label="TRANSPOP wordmark">
+            <defs>
+              <g id="lt-T"><path d="M0 5.5 H72 M36 5.5 V94.5"/></g>
+              <g id="lt-R"><path d="M6 5.5 V94.5 M6 5.5 H36 A22 22 0 0 1 36 49.5 H6 M40 49.5 L66 94.5"/></g>
+              <g id="lt-A"><path d="M4 94.5 L36 5.5 L68 94.5 M16 68 H56"/></g>
+              <g id="lt-N"><path d="M6 94.5 V5.5 L66 94.5 V5.5"/></g>
+              <g id="lt-S"><path d="M60 22 C52 8 10 4 10 27 C10 46 62 46 62 70 C62 94 20 95 5 80"/></g>
+              <g id="lt-P"><path d="M6 5.5 V94.5 M6 5.5 H36 A22 22 0 0 1 36 49.5 H6"/></g>
+              <g id="lt-O"><ellipse cx="40" cy="50" rx="31" ry="44.5"/></g>
+            </defs>
+            <g fill="none" stroke="#111114" stroke-width="11">
+              <use href="#lt-T" x="0"/><use href="#lt-R" x="107"/><use href="#lt-A" x="214"/><use href="#lt-N" x="321"/><use href="#lt-S" x="428"/><use href="#lt-P" x="535"/><use href="#lt-O" x="642"/><use href="#lt-P" x="749"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="cap">字宽 72 · 字距 35 · 单线 11</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 锁定组合 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">F</span><h2>锁定组合</h2>
+      <span class="why">标识 + 字标 · 横排</span>
+    </div>
+    <div class="row">
+      <figure class="fig">
+        <div class="cell" style="width:100%;padding:40px 34px">
+          <div style="display:flex;align-items:center;gap:28px">
+            <svg width="58" height="58" viewBox="0 0 100 100" aria-hidden="true">
+              <g fill="#111114"><rect x="12" y="8" width="76" height="22"/><rect x="39" y="30" width="22" height="46"/><rect x="28" y="90" width="44" height="8"/></g>
+            </svg>
+            <svg viewBox="0 0 821 100" style="width:400px" aria-label="TRANSPOP">
+              <g fill="none" stroke="#111114" stroke-width="11">
+                <use href="#lt-T" x="0"/><use href="#lt-R" x="107"/><use href="#lt-A" x="214"/><use href="#lt-N" x="321"/><use href="#lt-S" x="428"/><use href="#lt-P" x="535"/><use href="#lt-O" x="642"/><use href="#lt-P" x="749"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <figcaption class="cap">浅底</figcaption>
+      </figure>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <figure class="fig">
+        <div class="cell dark" style="width:100%;padding:40px 34px">
+          <div style="display:flex;align-items:center;gap:28px">
+            <svg width="58" height="58" viewBox="0 0 100 100" aria-hidden="true">
+              <g fill="#fff"><rect x="12" y="8" width="76" height="22"/><rect x="39" y="30" width="22" height="46"/><rect x="28" y="90" width="44" height="8"/></g>
+            </svg>
+            <svg viewBox="0 0 821 100" style="width:400px" aria-label="TRANSPOP dark">
+              <g fill="none" stroke="#fff" stroke-width="11">
+                <use href="#lt-T" x="0"/><use href="#lt-R" x="107"/><use href="#lt-A" x="214"/><use href="#lt-N" x="321"/><use href="#lt-S" x="428"/><use href="#lt-P" x="535"/><use href="#lt-O" x="642"/><use href="#lt-P" x="749"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <figcaption class="cap">深底（托盘常驻态）</figcaption>
+      </figure>
+    </div>
+    <p class="note">说明：全部符号均为手工绘制的纯几何矩形/圆弧，无字体依赖、无渐变、可单色还原。选定方向后替换 public/logo.svg 并导出 1024×1024 图标、托盘模板图与 favicon 全套。</p>
+  </section>
+
+</div>
+</body>
+</html>

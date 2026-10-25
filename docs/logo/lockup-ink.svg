@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 951 100" role="img" aria-label="TransPop lockup">
+  <defs>
+    <g id="lk-mark" fill="#111114">
+      <rect x="12" y="8" width="76" height="22"/>
+      <rect x="39" y="30" width="22" height="46"/>
+      <rect x="28" y="90" width="44" height="8"/>
+    </g>
+    <g id="lt-T"><path d="M0 5.5 H72 M36 5.5 V94.5"/></g>
+    <g id="lt-R"><path d="M6 5.5 V94.5 M6 5.5 H36 A22 22 0 0 1 36 49.5 H6 M40 49.5 L66 94.5"/></g>
+    <g id="lt-A"><path d="M4 94.5 L36 5.5 L68 94.5 M16 68 H56"/></g>
+    <g id="lt-N"><path d="M6 94.5 V5.5 L66 94.5 V5.5"/></g>
+    <g id="lt-S"><path d="M60 22 C52 8 10 4 10 27 C10 46 62 46 62 70 C62 94 20 95 5 80"/></g>
+    <g id="lt-P"><path d="M6 5.5 V94.5 M6 5.5 H36 A22 22 0 0 1 36 49.5 H6"/></g>
+    <g id="lt-O"><ellipse cx="40" cy="50" rx="31" ry="44.5"/></g>
+  </defs>
+  <use href="#lk-mark"/>
+  <g fill="none" stroke="#111114" stroke-width="11" transform="translate(130,0)">
+    <use href="#lt-T" x="0"/><use href="#lt-R" x="107"/><use href="#lt-A" x="214"/><use href="#lt-N" x="321"/><use href="#lt-S" x="428"/><use href="#lt-P" x="535"/><use href="#lt-O" x="642"/><use href="#lt-P" x="749"/>
+  </g>
+</svg>

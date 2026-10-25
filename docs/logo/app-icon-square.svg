@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="TransPop app icon square">
+  <!-- apple-touch-icon 用：满铺方形（iOS 自行裁圆角） -->
+  <rect x="0" y="0" width="1024" height="1024" fill="#111114"/>
+  <g transform="translate(132,109.2) scale(7.6)" fill="#FFFFFF">
+    <rect x="12" y="8" width="76" height="22"/>
+    <rect x="39" y="30" width="22" height="46"/>
+    <rect x="28" y="90" width="44" height="8"/>
+  </g>
+</svg>

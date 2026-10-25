@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TransPop 重设计 · 交互与视觉方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TransPop 重设计原型 · 设计系统
+   阅读层 Newsreader + Noto Serif SC · 界面层 Instrument Sans + 系统苹方
+   数据层 Spline Sans Mono · 唯一强调色 朱砂
+   ============================================================ */
+:root {
+  --font-ui: "Instrument Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-read: "Newsreader", "Noto Serif SC", "Songti SC", serif;
+  --font-mono: "Spline Sans Mono", "SF Mono", "Menlo", monospace;
+
+  --bg: #F1F1EE;
+  --stage: #E9E9E5;
+  --surface: #FCFCFA;
+  --surface-2: #F5F5F2;
+  --ink: #1D1E22;
+  --ink-2: #5C5E66;
+  --ink-3: #9A9CA4;
+  --line: #E3E3DE;
+  --line-2: #EDEDE9;
+  --accent: #D9401F;
+  --accent-press: #C1381A;
+  --accent-ink: #FFF8F5;
+  --accent-soft: rgba(217, 64, 31, 0.08);
+  --ok: #2F8F66;
+  --shadow: 0 24px 60px -18px rgba(29, 30, 34, 0.28), 0 4px 14px -4px rgba(29, 30, 34, 0.12);
+  --r-frame: 16px;
+  --r-inner: 10px;
+}
+[data-theme="dark"] {
+  --bg: #131417;
+  --stage: #0E0F11;
+  --surface: #1C1D22;
+  --surface-2: #24252B;
+  --ink: #ECEDEE;
+  --ink-2: #A8AAB2;
+  --ink-3: #71737B;
+  --line: #2D2E35;
+  --line-2: #26272D;
+  --accent: #FF5A36;
+  --accent-press: #E84E2C;
+  --accent-ink: #21100B;
+  --accent-soft: rgba(255, 90, 54, 0.12);
+  --ok: #4CBF8F;
+  --shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.6), 0 4px 14px -4px rgba(0, 0, 0, 0.4);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-font-smoothing: antialiased; }
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea { font-family: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- 页面骨架 ---------- */
+.page { max-width: 1060px; margin: 0 auto; padding: 44px 28px 90px; }
+.masthead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 34px; }
+.masthead .title-row { display: flex; align-items: center; gap: 14px; }
+.seal {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: var(--accent); color: var(--accent-ink);
+  font-family: var(--font-read); font-weight: 600; font-size: 19px;
+  display: grid; place-items: center; flex: none;
+}
+.masthead h1 { font-family: var(--font-read); font-weight: 600; font-size: 26px; letter-spacing: 0.01em; }
+.masthead .sub { color: var(--ink-2); font-size: 13.5px; margin-top: 3px; }
+.masthead .lede { max-width: 560px; }
+.view-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.seg {
+  display: inline-flex; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 3px; gap: 2px;
+}
+.seg button {
+  padding: 5px 13px; border-radius: 7px; font-size: 13px; color: var(--ink-2);
+  transition: color 0.15s, background 0.15s;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 500; }
+
+/* ---------- 演示舞台 ---------- */
+.stage-caption { font-size: 12.5px; color: var(--ink-3); margin: 26px 2px 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.stage-caption .demo-note { color: var(--ink-3); }
+.stage {
+  background: var(--stage);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 54px 24px;
+  display: grid; place-items: center;
+  min-height: 420px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+/* 桌面语境：背后垫一页假文档，体现「悬浮于工作之上」 */
+.stage::before {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1200px 500px at 20% -10%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 27px, color-mix(in srgb, var(--ink) 3%, transparent) 27px 28px);
+  opacity: 0.7; pointer-events: none;
+}
+.frame-anim { animation: frameIn 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.05); }
+@keyframes frameIn { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+.surface-frame { display: block; }
+
+/* ---------- 通用小组件 ---------- */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 2.5px 10px; font-size: 12px; color: var(--ink-2);
+  background: var(--surface); transition: border-color .15s, color .15s;
+}
+button.chip:hover { border-color: var(--ink-3); color: var(--ink); }
+.chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.icon-btn {
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+  color: var(--ink-3); transition: background .15s, color .15s;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 500;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.btn:hover { border-color: var(--ink-3); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: var(--accent-press); border-color: var(--accent-press); }
+.mono { font-family: var(--font-mono); font-size: 11.5px; }
+
+/* ============================================================
+   快弹 Quick Pop（480px）
+   ============================================================ */
+.qp {
+  width: 480px; max-width: 100%;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-frame);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.qp-top {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px 8px;
+  -webkit-app-region: drag;
+}
+.qp-top .seal { width: 22px; height: 22px; font-size: 13px; border-radius: 6px; }
+.qp-top .grow { flex: 1; }
+.qp-input-wrap { padding: 0 12px; }
+.qp-input {
+  width: 100%; border: none; background: transparent; resize: none;
+  font-size: 15px; line-height: 1.65; color: var(--ink);
+  min-height: 58px; max-height: 150px; padding: 2px 0;
+}
+.qp-input::placeholder { color: var(--ink-3); }
+.qp-input:focus { outline: none; }
+.qp-hints {
+  display: flex; gap: 14px; padding: 6px 14px 10px; font-size: 11.5px; color: var(--ink-3);
+}
+.qp-hints kbd {
+  font-family: var(--font-mono); font-size: 10.5px;
+  border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-right: 3px;
+}
+.qp-body { padding: 0 12px 12px; }
+
+/* 词条卡：译文是主角，原文退为注脚 */
+.entry {
+  border-top: 1px solid var(--line-2);
+  padding: 14px 2px 4px;
+  position: relative;
+}
+.entry-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.dir-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px;
+  background: var(--surface);
+}
+.dir-badge b { font-weight: 600; color: var(--ink); }
+.dir-badge .arrow { color: var(--accent); font-weight: 600; }
+.entry-head .grow { flex: 1; }
+.entry-text {
+  font-family: var(--font-read); font-size: 17.5px; line-height: 1.75;
+  font-weight: 500; letter-spacing: 0.005em;
+  color: var(--ink); white-space: pre-wrap;
+}
+.entry-src-label { font-size: 11px; color: var(--ink-3); margin: 12px 0 3px; }
+.entry-src {
+  font-family: var(--font-read); font-size: 13px; line-height: 1.7; color: var(--ink-3);
+}
+.entry-meta {
+  display: flex; align-items: center; gap: 10px; margin-top: 12px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-3);
+}
+/* 落印动画 */
+.stamp {
+  position: absolute; right: 6px; top: 14px;
+  color: var(--accent); font-family: var(--font-read); font-weight: 700; font-size: 13px;
+  border: 1.5px solid var(--accent); border-radius: 6px; padding: 2px 7px;
+  opacity: 0; pointer-events: none;
+}
+.stamp.show { animation: stampIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
+@keyframes stampIn {
+  0% { opacity: 0; transform: scale(1.6) rotate(-8deg); }
+  55% { opacity: 1; transform: scale(0.94) rotate(-3deg); }
+  100% { opacity: 0.9; transform: scale(1) rotate(-3deg); }
+}
+/* 空态 */
+.qp-empty { border-top: 1px solid var(--line-2); padding: 22px 2px 14px; text-align: center; }
+.qp-empty .big { font-family: var(--font-read); font-size: 15.5px; color: var(--ink-2); }
+.qp-empty .small { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+/* 错误态：错误说人话 */
+.qp-error { border-top: 1px solid var(--line-2); padding: 14px 2px 6px; }
+.qp-error .code {
+  display: inline-block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500;
+  color: var(--accent); background: var(--accent-soft);
+  border-radius: 5px; padding: 1px 7px; margin-bottom: 8px;
+}
+.qp-error .reason { font-size: 13.5px; color: var(--ink); font-weight: 500; }
+.qp-error .detail {
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2);
+  background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 8px;
+  padding: 8px 10px; margin-top: 8px; line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.qp-error .fix { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; }
+.qp-error .actions { display: flex; gap: 8px; margin-top: 12px; }
+/* 翻译中 */
+.qp-loading { border-top: 1px solid var(--line-2); padding: 16px 2px; display: flex; gap: 10px; align-items: center; color: var(--ink-2); font-size: 13px; }
+.spinner {
+  width: 15px; height: 15px; border-radius: 50%; flex: none;
+  border: 2px solid var(--line); border-top-color: var(--accent);
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+/* 最近行 */
+.qp-recent { border-top: 1px solid var(--line-2); padding: 9px 2px 6px; display: flex; gap: 6px; align-items: center; }
+.qp-recent .label { font-size: 11px; color: var(--ink-3); flex: none; margin-right: 2px; }
+.qp-recent .rc {
+  font-size: 12px; color: var(--ink-2); border: 1px solid var(--line);
+  border-radius: 6px; padding: 1px 8px; max-width: 118px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.qp-recent .rc:hover { color: var(--ink); border-color: var(--ink-3); }
+.qp-recent .more { margin-left: auto; font-size: 11.5px; color: var(--ink-3); }
+.qp-recent .more:hover { color: var(--accent); }
+
+/* ============================================================
+   划词气泡 Bubble
+   ============================================================ */
+.bb-doc {
+  width: 560px; max-width: 100%;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow); padding: 34px 38px;
+  font-family: var(--font-read); font-size: 15px; line-height: 1.95; color: var(--ink-2);
+}
+.bb-doc .doc-title { font-family: var(--font-ui); font-size: 12px; color: var(--ink-3); letter-spacing: 0.02em; margin-bottom: 14px; display: flex; justify-content: space-between; }
+.bb-doc mark {
+  background: linear-gradient(transparent 55%, var(--accent-soft) 55%, color-mix(in srgb, var(--accent) 22%, transparent) 92%, transparent 92%);
+  color: var(--ink); padding: 1px 0; border-radius: 2px;
+}
+.bb-anchor { display: flex; justify-content: flex-start; padding: 0 0 0 92px; }
+.bb-anchor-inner { position: relative; }
+.bb-tail {
+  width: 14px; height: 14px; background: var(--surface);
+  border-left: 1px solid var(--line); border-top: 1px solid var(--line);
+  transform: rotate(45deg); margin-left: 26px; margin-bottom: -7.5px; border-radius: 3px 0 0 0;
+}
+.bb {
+  width: 350px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: var(--shadow);
+  padding: 12px 14px;
+}
+.bb .bt { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.bb .bt .seal { width: 16px; height: 16px; font-size: 10px; border-radius: 4px; }
+.bb .text { font-family: var(--font-read); font-size: 15px; line-height: 1.8; color: var(--ink); }
+.bb .ops { display: flex; gap: 8px; margin-top: 9px; align-items: center; }
+.bb .ops .mono { color: var(--ink-3); margin-left: auto; }
+
+/* ============================================================
+   控制台 Console（920 × 620）
+   ============================================================ */
+.cs {
+  width: 920px; max-width: 100%;
+  height: 620px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--shadow);
+  display: flex; overflow: hidden;
+}
+.cs-rail {
+  width: 190px; flex: none; border-right: 1px solid var(--line);
+  background: var(--surface-2); padding: 16px 10px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.cs-rail .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 16px; }
+.cs-rail .brand .name { font-family: var(--font-read); font-weight: 600; font-size: 15.5px; }
+.cs-rail .brand .ver { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); display: block; margin-top: 1px; }
+.cs-rail .tab {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 8px 10px; border-radius: 8px; font-size: 13.5px; color: var(--ink-2);
+  text-align: left; transition: background .15s, color .15s;
+}
+.cs-rail .tab:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.cs-rail .tab[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.cs-rail .tab svg { flex: none; opacity: 0.75; }
+.cs-rail .rail-foot { margin-top: auto; padding: 10px 10px 2px; font-size: 11px; color: var(--ink-3); }
+.cs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cs-head {
+  padding: 18px 26px 14px; border-bottom: 1px solid var(--line-2);
+  display: flex; align-items: baseline; gap: 12px;
+}
+.cs-head h2 { font-family: var(--font-read); font-size: 19px; font-weight: 600; }
+.cs-head .desc { font-size: 12.5px; color: var(--ink-3); }
+.cs-body { flex: 1; overflow-y: auto; padding: 20px 26px 30px; }
+.cs-pane { display: none; }
+.cs-pane.active { display: block; }
+
+/* 接入服务 */
+.setup-steps { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; }
+.setup-steps .st { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-3); }
+.setup-steps .st .n {
+  width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid var(--line);
+  display: grid; place-items: center; font-size: 11px; font-family: var(--font-mono);
+}
+.setup-steps .st.done { color: var(--ink-2); }
+.setup-steps .st.done .n { border-color: var(--ok); color: var(--ok); }
+.setup-steps .st.cur { color: var(--ink); font-weight: 500; }
+.setup-steps .st.cur .n { border-color: var(--accent); color: var(--accent); }
+.setup-steps .bar { flex: 1; height: 1px; background: var(--line); min-width: 14px; }
+
+.providers { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 20px; }
+.pv {
+  border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--surface);
+  padding: 11px 8px 9px; text-align: center; transition: border-color .15s;
+}
+.pv:hover { border-color: var(--ink-3); }
+.pv .glyph {
+  width: 26px; height: 26px; margin: 0 auto 6px; border-radius: 7px;
+  display: grid; place-items: center;
+  font-family: var(--font-read); font-weight: 600; font-size: 14px; color: var(--surface);
+}
+.pv .nm { font-size: 12px; color: var(--ink-2); }
+.pv[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.pv[aria-pressed="true"] .nm { color: var(--ink); font-weight: 500; }
+
+.field-row { display: flex; align-items: flex-start; gap: 18px; padding: 13px 0; border-top: 1px solid var(--line-2); }
+.field-row:first-of-type { border-top: none; }
+.field-row .fl { width: 118px; flex: none; padding-top: 7px; }
+.field-row .fl .lb { font-size: 13.5px; font-weight: 500; }
+.field-row .fl .hint { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+.field-row .fr { flex: 1; min-width: 0; }
+.text-in {
+  width: 100%; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); padding: 7px 11px; font-size: 13.5px;
+  transition: border-color .15s;
+}
+.text-in:focus { outline: none; border-color: var(--accent); }
+.text-in.mono { font-family: var(--font-mono); font-size: 12.5px; }
+.endpoint-preview {
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 6px;
+}
+.endpoint-preview b { color: var(--accent); font-weight: 500; }
+.in-group { display: flex; gap: 8px; }
+.in-group .text-in { flex: 1; }
+.key-status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-3); margin-top: 7px; }
+.key-status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.test-panel {
+  margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r-inner);
+  padding: 12px 14px; display: none;
+}
+.test-panel.show { display: block; }
+.test-panel .t-line { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+.test-panel .t-ok { color: var(--ok); }
+.test-panel .t-err { color: var(--accent); }
+.test-panel .t-detail {
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); line-height: 1.6;
+  background: var(--surface-2); border-radius: 7px; padding: 7px 9px; margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.local-note { margin-top: 18px; font-size: 12px; color: var(--ink-3); display: flex; gap: 7px; align-items: center; }
+
+/* 历史回顾 */
+.hist-search { display: flex; gap: 10px; margin-bottom: 16px; }
+.hist-group { font-size: 12px; color: var(--ink-3); margin: 14px 0 8px; }
+.hist-row {
+  display: flex; align-items: center; gap: 14px; padding: 11px 4px;
+  border-top: 1px solid var(--line-2);
+}
+.hist-row .texts { flex: 1; min-width: 0; }
+.hist-row .t1 { font-family: var(--font-read); font-size: 14.5px; color: var(--ink); line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist-row .t2 { font-size: 12.5px; color: var(--ink-3); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.hist-row .dir { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); flex: none; width: 46px; }
+.hist-row .dir b { color: var(--accent); }
+.hist-row .when { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); flex: none; }
+.hist-row .del { opacity: 0; transition: opacity .15s; }
+.hist-row:hover .del { opacity: 1; }
+.hist-foot { margin-top: 18px; font-size: 12px; color: var(--ink-3); display: flex; justify-content: space-between; }
+
+/* 偏好设置 */
+.pref-group { margin-bottom: 22px; }
+.pref-group .pg-title { font-size: 12px; color: var(--ink-3); padding-bottom: 8px; }
+.pref-row { display: flex; align-items: center; gap: 18px; padding: 12px 0; border-top: 1px solid var(--line-2); }
+.pref-row .pl { flex: 1; min-width: 0; }
+.pref-row .pl .lb { font-size: 13.5px; font-weight: 500; }
+.pref-row .pl .hint { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.switch {
+  width: 38px; height: 22px; border-radius: 999px; background: var(--line);
+  position: relative; transition: background .18s; flex: none;
+}
+.switch::after {
+  content: ""; position: absolute; top: 2.5px; left: 2.5px;
+  width: 17px; height: 17px; border-radius: 50%; background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform .18s;
+}
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(16px); }
+.kbd-rec {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px 5px 12px;
+}
+.kbd-rec .k { font-family: var(--font-mono); font-size: 12.5px; }
+.range { width: 190px; accent-color: var(--accent); }
+
+/* ---------- 设计说明区 ---------- */
+.spec { margin-top: 64px; }
+.spec h2 { font-family: var(--font-read); font-size: 20px; font-weight: 600; margin: 42px 0 16px; }
+.spec .lead { color: var(--ink-2); font-size: 13.5px; max-width: 640px; margin-bottom: 20px; }
+.tokens { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tok { border: 1px solid var(--line); border-radius: var(--r-inner); overflow: hidden; }
+.tok .sw { height: 56px; }
+.tok .tx { padding: 8px 10px; background: var(--surface); }
+.tok .nm { font-size: 12.5px; font-weight: 500; }
+.tok .hv { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+.type-spec { border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--surface); padding: 20px 22px; display: grid; gap: 18px; }
+.ts-row { display: flex; align-items: baseline; gap: 20px; border-top: 1px solid var(--line-2); padding-top: 16px; flex-wrap: wrap; }
+.ts-row:first-child { border-top: none; padding-top: 0; }
+.ts-row .sample { font-size: 24px; line-height: 1.4; }
+.ts-row .sample.read { font-family: var(--font-read); }
+.ts-row .sample.mono-s { font-family: var(--font-mono); font-size: 15px; }
+.ts-row .role { margin-left: auto; text-align: right; }
+.ts-row .role .r1 { font-size: 12.5px; color: var(--ink-2); }
+.ts-row .role .r2 { font-size: 11px; color: var(--ink-3); font-family: var(--font-mono); }
+.map-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.map-table th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.map-table td { padding: 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; line-height: 1.55; }
+.map-table td:first-child { color: var(--ink-2); width: 40%; }
+.map-table td:last-child { color: var(--ink); }
+.arch {
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.8; color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-inner);
+  padding: 18px 20px; overflow-x: auto; white-space: pre;
+}
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.pr {
+  border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--surface);
+  padding: 16px 16px 14px;
+}
+.pr .zh { font-family: var(--font-read); font-size: 15.5px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.pr .zh .dot { width: 7px; height: 7px; border-radius: 2px; background: var(--accent); flex: none; }
+.pr .ex { font-size: 12.5px; color: var(--ink-2); line-height: 1.65; }
+
+@media (max-width: 760px) {
+  .cs { height: auto; flex-direction: column; }
+  .cs-rail { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 10px; }
+  .cs-rail .brand { display: none; }
+  .cs-rail .rail-foot { display: none; }
+  .cs-rail .tab { width: auto; flex: none; }
+  .providers { grid-template-columns: repeat(3, 1fr); }
+  .field-row { flex-direction: column; gap: 8px; }
+  .field-row .fl { width: auto; padding-top: 0; }
+  .stage { padding: 26px 10px; }
+  .bb-anchor { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body data-theme="light">
+<div class="page">
+
+  <!-- ============ 页头 ============ -->
+  <header class="masthead">
+    <div>
+      <div class="title-row">
+        <div class="seal" aria-hidden="true">译</div>
+        <div>
+          <h1>TransPop 重设计</h1>
+          <p class="sub">把「一个什么都要干的小弹窗」拆成三种面：快弹、划词气泡、控制台</p>
+        </div>
+      </div>
+    </div>
+    <div class="view-controls">
+      <div class="seg" role="group" aria-label="切换界面">
+        <button data-surface="qp" aria-pressed="true">快弹</button>
+        <button data-surface="bb" aria-pressed="false">划词气泡</button>
+        <button data-surface="cs" aria-pressed="false">控制台</button>
+      </div>
+      <div class="seg" role="group" aria-label="主题">
+        <button data-theme-set="light" aria-pressed="true">浅色</button>
+        <button data-theme-set="dark" aria-pressed="false">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ 快弹 ============ -->
+  <p class="stage-caption"><span>快弹 · 480px，跟光标出现，可钉住。输入即译或回车即译，译文用衬线大字，原文退为注脚。</span><span class="demo-note">演示：在输入框打字，停顿后自动出译文；下方可切换状态</span></p>
+  <section class="stage" id="stage-qp" aria-label="快弹演示">
+    <div class="surface-frame active" id="frame-qp">
+      <div class="qp frame-anim">
+        <div class="qp-top">
+          <div class="seal" aria-hidden="true">译</div>
+          <div class="grow"></div>
+          <button class="chip on" id="qp-autochip" title="点击切换目标语言：自动 / 英 / 日 / 中">自动 中⇄英</button>
+          <button class="chip" id="qp-mode" title="自动翻译行为">即时</button>
+          <button class="icon-btn" id="qp-pin" title="钉住：失焦不收起" aria-pressed="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V4h-6z"/></svg>
+          </button>
+        </div>
+        <div class="qp-input-wrap">
+          <textarea class="qp-input" id="qp-input" placeholder="粘贴或输入要翻译的文本…" rows="2" spellcheck="false"></textarea>
+        </div>
+        <div class="qp-hints">
+          <span><kbd>Enter</kbd>翻译</span>
+          <span><kbd>Shift Enter</kbd>换行</span>
+          <span><kbd>Esc</kbd>收起</span>
+          <span id="qp-state-label" style="margin-left:auto">空态</span>
+        </div>
+        <div class="qp-body">
+          <!-- 空态 -->
+          <div class="qp-empty" id="qp-view-empty">
+            <p class="big">译文会出现在这里</p>
+            <p class="small">中英自动互译；点右上「自动」可临时换方向，不影响默认设置</p>
+          </div>
+          <!-- 翻译中 -->
+          <div class="qp-loading" id="qp-view-loading" hidden>
+            <div class="spinner"></div><span>正在翻译…</span>
+            <span class="mono" style="margin-left:auto;color:var(--ink-3)">deepseek-chat</span>
+          </div>
+          <!-- 结果词条 -->
+          <article class="entry" id="qp-view-result" hidden>
+            <div class="stamp" id="qp-stamp">已复制</div>
+            <div class="entry-head">
+              <span class="dir-badge">中 <span class="arrow">→</span> <b>英</b></span>
+              <span class="grow"></span>
+              <button class="btn" id="qp-copy">复制译文</button>
+              <button class="icon-btn" title="重新翻译">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+            <p class="entry-text" id="qp-out">The study advanced at a remarkable pace, completing all experiments within three months.</p>
+            <p class="entry-src-label">原文</p>
+            <p class="entry-src" id="qp-src">这项研究以惊人的速度推进，短短三个月内就完成了全部实验。</p>
+            <div class="entry-meta"><span>deepseek-chat</span><span>1.2s</span><span>418 tok</span></div>
+          </article>
+          <!-- 错误态 -->
+          <div class="qp-error" id="qp-view-error" hidden>
+            <span class="code">401 Unauthorized</span>
+            <p class="reason">密钥无效或已过期</p>
+            <div class="detail">Incorrect API key provided: sk-9f…​Xk2. You can find your API key at platform.openai.com/account/api-keys.</div>
+            <p class="fix">重新粘贴密钥通常可以解决；也可以先切换到其他服务商预设。</p>
+            <div class="actions">
+              <button class="btn primary">打开接入设置</button>
+              <button class="btn">重试</button>
+            </div>
+          </div>
+          <!-- 最近 -->
+          <div class="qp-recent">
+            <span class="label">最近</span>
+            <button class="rc">battle-tested</button>
+            <button class="rc">確認しました</button>
+            <button class="rc">灰度发布</button>
+            <button class="more">全部 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="position:absolute;bottom:12px;left:16px;display:flex;gap:6px">
+      <div class="seg" role="group" aria-label="快弹状态演示">
+        <button data-qpstate="empty" aria-pressed="true">空态</button>
+        <button data-qpstate="result" aria-pressed="false">结果</button>
+        <button data-qpstate="error" aria-pressed="false">错误</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 划词气泡 ============ -->
+  <p class="stage-caption"><span>划词气泡 · 选中文本后出现（快捷键 ⌥D 或自动），锚定选区下方，点外部即散。</span><span class="demo-note">示例：阅读英文文档时选中一句</span></p>
+  <section class="stage" id="stage-bb" aria-label="划词气泡演示">
+    <div class="surface-frame" id="frame-bb">
+      <div>
+        <div class="bb-doc">
+          <div class="doc-title"><span>release-notes.md</span><span>只读</span></div>
+          <p>Ship confidence: our release pipeline is <mark>battle-tested across 40+ production clusters</mark>, with canary rollout and automatic rollback on regression. The new deploy command respects maintenance windows by default.</p>
+        </div>
+        <div class="bb-anchor">
+          <div class="bb-anchor-inner">
+            <div class="bb-tail"></div>
+            <div class="bb">
+              <div class="bt">
+                <div class="seal" aria-hidden="true">译</div>
+                <span class="dir-badge">英 <span class="arrow">→</span> <b>中</b></span>
+                <span class="grow" style="flex:1"></span>
+                <span class="mono" style="color:var(--ink-3)">0.9s</span>
+              </div>
+              <p class="text">发布流水线已在 40 多个生产集群中经受过实战检验，支持金丝雀发布，并在出现回归时自动回滚。</p>
+              <div class="ops">
+                <button class="btn" id="bb-copy">复制译文</button>
+                <button class="chip">进快弹编辑</button>
+                <span class="mono">⌥D</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 控制台 ============ -->
+  <p class="stage-caption"><span>控制台 · 920×620 独立窗口，永不自动隐藏。接入、历史、偏好都住在这里；首次启动自动进入三步接入。</span><span class="demo-note">左侧栏可切换；接入页含「测试连接」演示</span></p>
+  <section class="stage" id="stage-cs" aria-label="控制台演示">
+    <div class="surface-frame" id="frame-cs">
+      <div class="cs frame-anim">
+        <nav class="cs-rail" aria-label="控制台导航">
+          <div class="brand">
+            <div class="seal" aria-hidden="true" style="width:24px;height:24px;font-size:13px;border-radius:6px">译</div>
+            <div><span class="name">TransPop</span><span class="ver">v0.3 · 控制台</span></div>
+          </div>
+          <button class="tab" role="tab" data-pane="setup" aria-selected="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M5.5 7a8 8 0 0 0 13 0"/><rect x="4" y="19" width="16" height="2" rx="1"/></svg>
+            接入服务
+          </button>
+          <button class="tab" role="tab" data-pane="hist" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/></svg>
+            历史回顾
+          </button>
+          <button class="tab" role="tab" data-pane="pref" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h10"/><path d="M18 8h2"/><circle cx="16" cy="8" r="2"/><path d="M4 16h2"/><path d="M10 16h10"/><circle cx="8" cy="16" r="2"/></svg>
+            偏好设置
+          </button>
+          <div class="rail-foot">常驻窗口<br>关闭按钮只是关窗，不会退出后台</div>
+        </nav>
+        <div class="cs-main">
+
+          <!-- 接入服务 -->
+          <div class="cs-pane active" data-pane="setup">
+            <div class="cs-head"><h2>接入服务</h2><span class="desc">三步完成：选服务商 → 贴密钥 → 测试通过</span></div>
+            <div class="cs-body">
+              <div class="setup-steps" aria-label="接入进度">
+                <span class="st done"><span class="n">1</span>选服务商</span><span class="bar"></span>
+                <span class="st cur"><span class="n">2</span>填地址与密钥</span><span class="bar"></span>
+                <span class="st"><span class="n">3</span>测试通过</span>
+              </div>
+
+              <div class="providers" role="group" aria-label="服务商预设">
+                <button class="pv" aria-pressed="false"><span class="glyph" style="background:#10A37F">O</span><span class="nm">OpenAI</span></button>
+                <button class="pv" aria-pressed="true"><span class="glyph" style="background:#4D6BFE">D</span><span class="nm">DeepSeek</span></button>
+                <button class="pv" aria-pressed="false"><span class="glyph" style="background:#16191E">K</span><span class="nm">Kimi</span></button>
+                <button class="pv" aria-pressed="false"><span class="glyph" style="background:#615CED">Q</span><span class="nm">通义千问</span></button>
+                <button class="pv" aria-pressed="false"><span class="glyph" style="background:#3366FF">R</span><span class="nm">OpenRouter</span></button>
+                <button class="pv" aria-pressed="false"><span class="glyph" style="background:#6B6F76; font-size:12px">⋯</span><span class="nm">自定义</span></button>
+              </div>
+
+              <div class="field-row">
+                <div class="fl"><div class="lb">接口地址</div><div class="hint">以 /v1 结尾</div></div>
+                <div class="fr">
+                  <input class="text-in mono" id="pv-url" value="https://api.deepseek.com/v1" spellcheck="false">
+                  <p class="endpoint-preview">将请求 <b>POST</b> https://api.deepseek.com/v1/chat/completions</p>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="fl"><div class="lb">接口类型</div></div>
+                <div class="fr">
+                  <div class="seg"><button aria-pressed="true">聊天补全</button><button aria-pressed="false">Responses</button></div>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="fl"><div class="lb">模型</div><div class="hint">可从接口拉取列表</div></div>
+                <div class="fr in-group">
+                  <input class="text-in mono" value="deepseek-chat" list="model-list" spellcheck="false">
+                  <datalist id="model-list"><option value="deepseek-chat"></option><option value="deepseek-reasoner"></option></datalist>
+                  <button class="btn">拉取模型列表</button>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="fl"><div class="lb">API 密钥</div><div class="hint">只保存在本机</div></div>
+                <div class="fr">
+                  <div class="in-group">
+                    <input class="text-in mono" type="password" value="sk-9f2bdemokeyvaluexk2" spellcheck="false">
+                    <button class="btn">显示</button>
+                  </div>
+                  <div class="key-status"><span class="dot"></span>已加密保存（AES-GCM，主密钥在系统钥匙串）</div>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="fl"><div class="lb">连接测试</div><div class="hint">发送一次最小请求</div></div>
+                <div class="fr">
+                  <div class="in-group" style="align-items:center">
+                    <button class="btn primary" id="btn-test">测试连接</button>
+                    <button class="btn" id="btn-test-fail" style="border-style:dashed">看看失败长什么样</button>
+                    <span id="test-spin" class="spinner" hidden></span>
+                  </div>
+                  <div class="test-panel" id="test-panel">
+                    <div class="t-line" id="test-line"></div>
+                    <div class="t-detail" id="test-detail" hidden></div>
+                  </div>
+                </div>
+              </div>
+              <p class="local-note">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                密钥与配置只存在本机数据库，不会上传到任何服务器。
+              </p>
+            </div>
+          </div>
+
+          <!-- 历史回顾 -->
+          <div class="cs-pane" data-pane="hist">
+            <div class="cs-head"><h2>历史回顾</h2><span class="desc">译文在前，原文在后，与快弹一致</span></div>
+            <div class="cs-body">
+              <div class="hist-search">
+                <input class="text-in" placeholder="搜索原文或译文…" style="flex:1">
+              </div>
+              <div class="hist-group">今天</div>
+              <div class="hist-row">
+                <div class="texts"><div class="t1">The study advanced at a remarkable pace, completing all experiments within three months.</div><div class="t2">这项研究以惊人的速度推进，短短三个月内就完成了全部实验。</div></div>
+                <span class="dir">中<b>→</b>英</span><span class="when">14:32</span>
+                <button class="btn">复制</button>
+                <button class="icon-btn del" title="删除"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+              </div>
+              <div class="hist-row">
+                <div class="texts"><div class="t1">发布流水线已在 40 多个生产集群中经受过实战检验。</div><div class="t2">battle-tested across 40+ production clusters</div></div>
+                <span class="dir">英<b>→</b>中</span><span class="when">13:58</span>
+                <button class="btn">复制</button>
+                <button class="icon-btn del" title="删除"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+              </div>
+              <div class="hist-group">昨天</div>
+              <div class="hist-row">
+                <div class="texts"><div class="t1">已确认，会议改到下午三点。</div><div class="t2">確認しました。会議は午後3時に変更します。</div></div>
+                <span class="dir">中<b>→</b>日</span><span class="when">昨天 18:04</span>
+                <button class="btn">复制</button>
+                <button class="icon-btn del" title="删除"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+              </div>
+              <div class="hist-foot"><span>本机保留最近 500 条</span><button class="btn" style="padding:4px 10px;font-size:12px">清空历史</button></div>
+            </div>
+          </div>
+
+          <!-- 偏好设置 -->
+          <div class="cs-pane" data-pane="pref">
+            <div class="cs-head"><h2>偏好设置</h2><span class="desc">按行为分组；每一项都立即生效</span></div>
+            <div class="cs-body">
+              <div class="pref-group">
+                <div class="pg-title">唤起与划词</div>
+                <div class="pref-row">
+                  <div class="pl"><div class="lb">划词气泡</div><div class="hint">选中文本后按快捷键，在选区旁显示译文</div></div>
+                  <div class="seg"><button aria-pressed="false">关</button><button aria-pressed="true">⌥D 按键触发</button><button aria-pressed="false">选中即出</button></div>
+                </div>
+                <div class="pref-row">
+                  <div class="pl"><div class="lb">唤起快弹</div><div class="hint">全局快捷键，随时重新录制</div></div>
+                  <div class="kbd-rec"><span class="k">⌥ Space</span><button class="btn" style="padding:3px 9px;font-size:12px">修改</button></div>
+                </div>
+                <div class="pref-row">
+                  <div class="pl"><div class="lb">唤起时读取剪贴板</div><div class="hint">「先预览」会展示内容，确认后才发送给翻译接口</div></div>
+                  <div class="seg"><button aria-pressed="true">不读取</button><button aria-pressed="false">先预览</button><button aria-pressed="false">直接翻译</button></div>
+                </div>
+              </div>
+              <div class="pref-group">
+                <div class="pg-title">翻译行为</div>
+                <div class="pref-row">
+                  <div class="pl"><div class="lb">自动翻译</div><div class="hint">「停顿即译」在输入法组合期间不会触发</div></div>
+                  <div class="seg"><button aria-pressed="true">停顿即译</button><button aria-pressed="false">仅回车</button><button aria-pressed="false">手动</button></div>
+                </div>
+                <div class="pref-row">
+                  <div class="pl"><div class="lb">默认方向</div><div class="hint">快弹内可临时切换，不改这里的默认</div></div>
+                  <div class="seg"><button aria-pressed="true">自动 中⇄英</button><button aria-pressed="false">指定语言</button></div>
+                </div>
+                <div class="pref-row">
+                  <div class="pl"><div class="lb">完成后自动复制</div><div class="hint">译文直接进剪贴板，回到原处即贴</div></div>
+                  <button class="switch" role="switch" aria-checked="true" aria-label="完成后自动复制"></button>
+                </div>
+                <div class="pref-row">
+                  <div class="pl"><div class="lb">快弹失焦时</div><div class="hint">钉住状态下始终不收起</div></div>
+                  <div class="seg"><button aria-pressed="true">自动收起</button><button aria-pressed="false">保持打开</button></div>
+                </div>
+              </div>
+              <div class="pref-group">
+                <div class="pg-title">外观与系统</div>
+                <div class="pref-row">
+                  <div class="pl"><div class="lb">外观</div></div>
+                  <div class="seg"><button aria-pressed="false">浅色</button><button aria-pressed="false">深色</button><button aria-pressed="true">跟随系统</button></div>
+                </div>
+                <div class="pref-row">
+                  <div class="pl"><div class="lb">字号</div><div class="hint">影响快弹与控制台正文</div></div>
+                  <input class="range" type="range" min="90" max="120" step="5" value="100" aria-label="字号">
+                </div>
+                <div class="pref-row">
+                  <div class="pl"><div class="lb">开机自启</div><div class="hint">后台常驻，快捷键随时可用</div></div>
+                  <button class="switch" role="switch" aria-checked="true" aria-label="开机自启"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 设计说明 ============ -->
+  <section class="spec">
+    <h2>四条设计原则</h2>
+    <div class="principles">
+      <div class="pr"><div class="zh"><span class="dot"></span>译文是主角</div><p class="ex">用户唤起是为了读译文：译文用衬线大字置顶，原文退为注脚。词典条目式行间对照，来自双解词典的阅读习惯。</p></div>
+      <div class="pr"><div class="zh"><span class="dot"></span>弹窗一事，控制台长存</div><p class="ex">快弹只翻译。一切配置、历史、接入都搬进独立控制台窗口——永不自动隐藏，失焦不消失，关闭只是关窗。</p></div>
+      <div class="pr"><div class="zh"><span class="dot"></span>错误说人话</div><p class="ex">供应商原始错误直接上屏（状态码 + 原文消息），配一句修正方向与入口按钮。不再有「请检查网络连接」。</p></div>
+      <div class="pr"><div class="zh"><span class="dot"></span>一次朱砂</div><p class="ex">全界面唯一强调色朱砂，像印泥一样只盖在关键处：方向箭头、主按钮、落印反馈。其余全部交给灰阶层级。</p></div>
+    </div>
+
+    <h2>窗口架构</h2>
+    <pre class="arch" aria-label="窗口架构图">托盘 TransPop（显示快弹 · 打开控制台 · 暂停划词 · 退出）
+ ├─ 快弹 popup     480 × 自适应 · 跟随光标 · 可钉住 · 失焦可收起（可配）
+ │   └─ 划词气泡 bubble  350 × 自适应 · 锚定选区 · 点击外部消失
+ └─ 控制台 console  920 × 620 · 常规窗口 · 永不自动隐藏
+      ├─ 接入服务（首次启动自动打开：预设 → 密钥 → 测试连接）
+      ├─ 历史回顾（本机 500 条，搜索 / 复制 / 单条删除）
+      └─ 偏好设置（划词与唤起 · 翻译行为 · 外观与系统）</pre>
+
+    <h2>旧版痛点与对策</h2>
+    <table class="map-table">
+      <thead><tr><th>旧版问题（v0.2 源码分析）</th><th>重设计对策</th></tr></thead>
+      <tbody>
+        <tr><td>失焦即隐藏硬编码，设置页填一半切窗口就全丢</td><td>控制台是独立常驻窗口，永不自动隐藏；快弹钉住后也不收起，失焦行为可配</td></tr>
+        <tr><td>错误两层脱敏，一切失败都显示「检查网络连接」</td><td>状态码与供应商原始消息直接上屏，附修正方向；接入页一键「测试连接」</td></tr>
+        <tr><td>首用必须手填 URL / 模型名 / 密钥，无任何辅助</td><td>六家服务商预设 + 模型列表拉取 + 端点预览 + 三步向导，测试通过才算接入完成</td></tr>
+        <tr><td>无划词、无剪贴板翻译，每轮四步操作</td><td>划词气泡（按键或选中即出）+ 唤起读剪贴板（可选先预览再发送）</td></tr>
+        <tr><td>输入法回车上屏误触发翻译；自动翻译不可关</td><td>组合输入期间不触发；自动翻译三档：停顿即译 / 仅回车 / 手动</td></tr>
+        <tr><td>语言只有 7 种，换方向要进设置页</td><td>快弹内一键临时切换方向（自动 / 英 / 日 / 中…），默认方向不受影响</td></tr>
+        <tr><td>设置挤在 720×420 无边框小窗里滚动</td><td>920×620 控制台左栏三区，行式设置 + 即时生效，不再有「卡片套卡片」</td></tr>
+        <tr><td>默认快捷键 Alt+` 与 macOS 系统冲突，README 写的是 Alt+Space</td><td>默认 ⌥Space，录制在控制台完成；注册失败自动回滚旧键并说明原因</td></tr>
+      </tbody>
+    </table>
+
+    <h2>色彩</h2>
+    <div class="tokens">
+      <div class="tok"><div class="sw" style="background:#FCFCFA; border-bottom:1px solid #E3E3DE"></div><div class="tx"><div class="nm">瓷白</div><div class="hv">#FCFCFA 表面</div></div></div>
+      <div class="tok"><div class="sw" style="background:#1D1E22"></div><div class="tx"><div class="nm">墨石</div><div class="hv">#1D1E22 正文</div></div></div>
+      <div class="tok"><div class="sw" style="background:#D9401F"></div><div class="tx"><div class="nm">朱砂</div><div class="hv">#D9401F 唯一强调</div></div></div>
+      <div class="tok"><div class="sw" style="background:#E3E3DE"></div><div class="tx"><div class="nm">雾灰</div><div class="hv">#E3E3DE 分隔</div></div></div>
+      <div class="tok"><div class="sw" style="background:linear-gradient(135deg,#1C1D22,#2E2F36)"></div><div class="tx"><div class="nm">石墨（深色）</div><div class="hv">#1C1D22 表面</div></div></div>
+      <div class="tok"><div class="sw" style="background:#FF5A36"></div><div class="tx"><div class="nm">亮朱砂（深色）</div><div class="hv">#FF5A36</div></div></div>
+    </div>
+
+    <h2>字体三层</h2>
+    <div class="type-spec">
+      <div class="ts-row">
+        <span class="sample read">译文以阅读优先 The quick brown fox 敏捷的棕色狐狸</span>
+        <div class="role"><div class="r1">阅读层 · Newsreader + 思源宋</div><div class="r2">17.5px / 1.75 / weight 500</div></div>
+      </div>
+      <div class="ts-row">
+        <span class="sample">界面文案用无衬线，控件与说明保持安静 设置 偏好 历史</span>
+        <div class="role"><div class="r1">界面层 · Instrument Sans + 苹方</div><div class="r2">14px / 1.6</div></div>
+      </div>
+      <div class="ts-row">
+        <span class="sample mono-s">⌥Space · deepseek-chat · 1.2s · 418 tok</span>
+        <div class="role"><div class="r1">数据层 · Spline Sans Mono</div><div class="r2">11.5px</div></div>
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<script>
+/* ---------- 主题 ---------- */
+document.querySelectorAll("[data-theme-set]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.documentElement.dataset.theme = btn.dataset.themeSet;
+    document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+  });
+});
+
+/* ---------- 界面切换：锚点跳转到对应舞台 ---------- */
+const stageOf = { qp: "stage-qp", bb: "stage-bb", cs: "stage-cs" };
+document.querySelectorAll("[data-surface]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-surface]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    const target = document.getElementById(stageOf[btn.dataset.surface]);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+});
+
+/* ---------- 快弹：状态切换 ---------- */
+const qpViews = { empty: "qp-view-empty", loading: "qp-view-loading", result: "qp-view-result", error: "qp-view-error" };
+function showQp(state) {
+  Object.entries(qpViews).forEach(([k, id]) => { document.getElementById(id).hidden = k !== state; });
+  document.getElementById("qp-state-label").textContent = { empty: "空态", loading: "翻译中", result: "结果", error: "错误" }[state];
+  document.querySelectorAll("[data-qpstate]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.qpstate === state)));
+}
+document.querySelectorAll("[data-qpstate]").forEach(btn => btn.addEventListener("click", () => showQp(btn.dataset.qpstate)));
+
+/* ---------- 快弹：伪翻译演示 ---------- */
+const canned = {
+  zh2en: ["The study advanced at a remarkable pace, completing all experiments within three months.", "这项研究以惊人的速度推进，短短三个月内就完成了全部实验。"],
+  fallback: ["（示例译文）The quick brown fox jumps over the lazy dog.", "（示例原文）敏捷的棕色狐狸跳过了懒惰的狗。"]
+};
+const qpInput = document.getElementById("qp-input");
+let qpTimer = null, qpBusy = false;
+function fakeTranslate() {
+  if (qpBusy || !qpInput.value.trim()) return;
+  qpBusy = true;
+  showQp("loading");
+  setTimeout(() => {
+    const han = /\p{Script=Han}/u.test(qpInput.value);
+    document.getElementById("qp-out").textContent = han ? canned.zh2en[0] : canned.zh2en[1];
+    document.getElementById("qp-src").textContent = qpInput.value.trim();
+    showQp("result");
+    qpBusy = false;
+  }, 900);
+}
+qpInput.addEventListener("input", () => {
+  clearTimeout(qpTimer);
+  if (!qpInput.value.trim()) { showQp("empty"); return; }
+  qpTimer = setTimeout(fakeTranslate, 1100); /* 停顿即译；真实实现中 IME 组合期间不计时 */
+});
+qpInput.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); clearTimeout(qpTimer); fakeTranslate(); }
+});
+
+/* ---------- 复制与落印 ---------- */
+function stamp(el) {
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+}
+document.getElementById("qp-copy").addEventListener("click", async e => {
+  try { await navigator.clipboard.writeText(document.getElementById("qp-out").textContent); } catch {}
+  e.currentTarget.firstChild.textContent = "";
+  e.currentTarget.textContent = "已复制";
+  stamp(document.getElementById("qp-stamp"));
+  setTimeout(() => { document.getElementById("qp-copy").textContent = "复制译文"; }, 1400);
+});
+document.getElementById("bb-copy").addEventListener("click", e => {
+  e.currentTarget.textContent = "已复制";
+  setTimeout(() => { e.currentTarget.textContent = "复制译文"; }, 1400);
+});
+
+/* ---------- 快弹小控件 ---------- */
+const langCycle = ["自动 中⇄英", "译为英文", "译为中文", "译为日语"];
+let langIdx = 0;
+document.getElementById("qp-autochip").addEventListener("click", e => { langIdx = (langIdx + 1) % langCycle.length; e.currentTarget.textContent = langCycle[langIdx]; });
+const modeCycle = ["即时", "仅回车", "手动"];
+let modeIdx = 0;
+document.getElementById("qp-mode").addEventListener("click", e => { modeIdx = (modeIdx + 1) % modeCycle.length; e.currentTarget.textContent = modeCycle[modeIdx]; e.currentTarget.classList.toggle("on", modeIdx === 0); });
+document.getElementById("qp-pin").addEventListener("click", e => {
+  const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+  e.currentTarget.setAttribute("aria-pressed", String(on));
+  e.currentTarget.style.color = on ? "var(--accent)" : "";
+});
+
+/* ---------- 控制台：页签 ---------- */
+document.querySelectorAll(".cs-rail .tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".cs-rail .tab").forEach(t => t.setAttribute("aria-selected", String(t === tab)));
+    document.querySelectorAll(".cs-pane").forEach(p => p.classList.toggle("active", p.dataset.pane === tab.dataset.pane));
+  });
+});
+
+/* ---------- 接入页：服务商与测试 ---------- */
+document.querySelectorAll(".pv").forEach(pv => {
+  pv.addEventListener("click", () => {
+    document.querySelectorAll(".pv").forEach(p => p.setAttribute("aria-pressed", String(p === pv)));
+    const urls = { "OpenAI": "https://api.openai.com/v1", "DeepSeek": "https://api.deepseek.com/v1", "Kimi": "https://api.moonshot.cn/v1", "通义千问": "https://dashscope.aliyuncs.com/compatible-mode/v1", "OpenRouter": "https://openrouter.ai/api/v1", "自定义": "" };
+    document.getElementById("pv-url").value = urls[pv.querySelector(".nm").textContent] ?? "";
+  });
+});
+const testPanel = document.getElementById("test-panel"), testLine = document.getElementById("test-line"), testDetail = document.getElementById("test-detail"), testSpin = document.getElementById("test-spin");
+document.getElementById("btn-test").addEventListener("click", () => {
+  testSpin.hidden = false; testPanel.classList.remove("show");
+  setTimeout(() => {
+    testSpin.hidden = true; testPanel.classList.add("show");
+    testLine.innerHTML = '<span class="t-ok">✓</span> 连接正常 · deepseek-chat 可用 · 延迟 412ms';
+    testDetail.hidden = true;
+  }, 800);
+});
+document.getElementById("btn-test-fail").addEventListener("click", () => {
+  testPanel.classList.add("show");
+  testLine.innerHTML = '<span class="t-err">✕</span> 401 Unauthorized · 密钥无效';
+  testDetail.hidden = false;
+  testDetail.textContent = 'Incorrect API key provided: sk-9f…Xk2. You can find your API key at platform.openai.com/account/api-keys.';
+});
+
+/* ---------- 开关 ---------- */
+document.querySelectorAll(".switch").forEach(sw => sw.addEventListener("click", () => {
+  sw.setAttribute("aria-checked", String(sw.getAttribute("aria-checked") !== "true"));
+}));
+/* ---------- 分段控件（演示用，可点击切换） ---------- */
+document.querySelectorAll(".seg:not([aria-label='切换界面']):not([aria-label='主题']):not([aria-label='快弹状态演示']) button").forEach(b => {
+  if (b.id || b.dataset.qpstate || b.dataset.themeSet || b.dataset.surface) return;
+  b.addEventListener("click", () => {
+    const group = b.parentElement;
+    if (group.closest(".stage-caption") || !group.parentElement.classList.contains("seg")) {}
+    Array.from(group.children).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  });
+});
+</script>
+</body>
+</html>
